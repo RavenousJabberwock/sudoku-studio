@@ -2,7 +2,11 @@
 
 A dependency-free HTML5 Sudoku progressive web app.
 
-## Run locally
+## Play Online
+
+Visit [https://github.com/RavenousJabberwock/sudoku-studio/](https://ravenousjabberwock.github.io/sudoku-studio/)
+
+## Run locally (requires Python or another locally installed web server)
 
 Service workers require HTTP rather than opening `index.html` directly.
 
