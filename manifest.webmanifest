@@ -1,0 +1,1 @@
+{"name":"Sudoku Studio","short_name":"Sudoku","description":"Offline Sudoku with six difficulty levels, pencil marks, hints, themes, and statistics.","start_url":"./","display":"standalone","background_color":"#f4f7fb","theme_color":"#2563eb","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

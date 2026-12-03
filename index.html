@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="system" data-palette="azure">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="A polished, offline-first Sudoku PWA with six difficulty levels, pencil marks, hints, themes, statistics, and accessibility features.">
+  <title>Sudoku Studio</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" id="homeBtn" aria-label="Sudoku Studio home"><span class="brand-mark" aria-hidden="true">9</span><span>Sudoku Studio</span></button>
+      <div class="top-actions">
+        <button class="icon-btn" id="statsBtn" aria-label="Statistics" title="Statistics">▥</button>
+        <button class="icon-btn" id="settingsBtn" aria-label="Settings" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="game-card" aria-label="Sudoku game">
+        <div class="game-meta">
+          <div><span class="eyebrow">Difficulty</span><strong id="difficultyLabel">Medium</strong></div>
+          <div><span class="eyebrow">Time</span><strong id="timer">00:00</strong></div>
+          <div><span class="eyebrow">Mistakes</span><strong><span id="mistakes">0</span><span class="muted"> / 3</span></strong></div>
+        </div>
+
+        <div class="board-wrap">
+          <div id="board" class="board" role="grid" aria-label="9 by 9 Sudoku board"></div>
+          <button id="resumeOverlay" class="resume-overlay hidden"><span>Paused</span><small>Tap to resume</small></button>
+        </div>
+
+        <div class="tool-row" aria-label="Puzzle tools">
+          <button class="tool" id="undoBtn"><span>↶</span>Undo</button>
+          <button class="tool" id="redoBtn"><span>↷</span>Redo</button>
+          <button class="tool" id="eraseBtn"><span>⌫</span>Erase</button>
+          <button class="tool" id="notesBtn" aria-pressed="false"><span>✎</span>Notes</button>
+          <button class="tool" id="hintBtn"><span>💡</span>Hint</button>
+        </div>
+
+        <div id="keypad" class="keypad" aria-label="Number keypad"></div>
+
+        <div class="bottom-actions">
+          <button class="secondary" id="pauseBtn">Pause</button>
+          <button class="secondary" id="checkBtn">Check</button>
+          <button class="primary" id="newGameBtn">New game</button>
+        </div>
+        <p id="status" class="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="newGameDialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-head"><div><span class="eyebrow">Fresh puzzle</span><h2>Choose difficulty</h2></div><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
+      <div id="difficultyGrid" class="difficulty-grid"></div>
+      <p class="fine-print"><strong>Why 17 clues?</strong> A proper classic Sudoku has one solution. An exhaustive computer search proved that no 16-clue puzzle can have a unique solution, so 17 is the minimum. <a href="https://arxiv.org/abs/1201.0749" target="_blank" rel="noopener">Read the paper</a>.</p>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="dialog-card settings-card">
+      <div class="dialog-head"><div><span class="eyebrow">Make it yours</span><h2>Settings</h2></div><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
+      <label>Appearance<select id="themeSelect"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <fieldset><legend>Color scheme</legend><div class="palette-list" id="paletteList"></div></fieldset>
+      <fieldset><legend>Board helpers</legend>
+        <label class="switch-row"><span>Highlight row, column & box</span><input type="checkbox" id="highlightPeers" checked></label>
+        <label class="switch-row"><span>Highlight matching numbers</span><input type="checkbox" id="highlightMatches" checked></label>
+        <label class="switch-row"><span>Show conflicts immediately</span><input type="checkbox" id="instantErrors"></label>
+        <label class="switch-row"><span>Auto-clear related notes</span><input type="checkbox" id="autoClearNotes" checked></label>
+      </fieldset>
+      <fieldset><legend>Special effects</legend>
+        <label class="switch-row"><span>Cell ripple</span><input type="checkbox" id="rippleEffect" checked></label>
+        <label class="switch-row"><span>Placement glow</span><input type="checkbox" id="glowEffect" checked></label>
+        <label class="switch-row"><span>Victory confetti</span><input type="checkbox" id="confettiEffect" checked></label>
+        <label class="switch-row"><span>Sound</span><input type="checkbox" id="soundEffect"></label>
+      </fieldset>
+      <div class="settings-actions"><button type="button" class="secondary" id="autoCandidatesBtn">Fill candidates</button><button value="ok" class="primary">Done</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="statsDialog">
+    <form method="dialog" class="dialog-card">
+      <div class="dialog-head"><div><span class="eyebrow">Your progress</span><h2>Statistics</h2></div><button class="icon-btn" value="cancel" aria-label="Close">×</button></div>
+      <div class="stats-grid"><div><strong id="gamesWon">0</strong><span>Completed</span></div><div><strong id="bestTime">--</strong><span>Best time</span></div><div><strong id="streak">0</strong><span>Streak</span></div><div><strong id="hintsUsed">0</strong><span>Hints used</span></div></div>
+      <button type="button" id="resetStatsBtn" class="danger-link">Reset statistics</button>
+    </form>
+  </dialog>
+
+  <dialog id="finishDialog">
+    <div class="dialog-card finish-card"><div class="finish-icon">✓</div><span class="eyebrow">Puzzle complete</span><h2>Nicely solved.</h2><p id="finishSummary"></p><div class="finish-actions"><button class="secondary" id="closeFinishBtn">Review board</button><button class="primary" id="nextPuzzleBtn">Next puzzle</button></div></div>
+  </dialog>
+
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+  <script src="app.js" defer></script>
+</body>
+</html>
